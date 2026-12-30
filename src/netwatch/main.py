@@ -2,18 +2,20 @@ from .dns_inspector import DNSResolver
 
 
 def main():
-    print("Hello from netwatch!")
+
     resolver = DNSResolver()
-    address_ipv4, duration_ipv4 = resolver.resolve_ipv4("goowdsdgle.com")
-    address_ipv6, duration_ipv6 = resolver.resolve_ipv6("google.com")
-
+    result = resolver.resolve("google.com")
+    print(f"Domain: {result.domain}")
     print("\nIPv4 Addresses:")
-    print(address_ipv4)
-    print(f"Lookup duration:{duration_ipv4:.2f} ms")
-
+    for address in result.ipv4_addresses:
+        print(address)
     print("\nIPv6 Addresses:")
-    print(address_ipv6)
-    print(f"Lookup duration:{duration_ipv6:.2f} ms\n")
+    for address in result.ipv6_addresses:
+        print(address)
+    print(f"\nLookup Duration: {result.duration_ms:.2f} ms")
+    print(f"Success: {result.success}")
+    if result.error:
+        print(f"Error: {result.error}")
 
 
 if __name__ == "__main__":

@@ -1,32 +1,39 @@
 import socket
 import time
 
+from .models import DNSResult
+
 
 class DNSResolver:
-    def resolve_ipv4(self, domain):
-        start = time.perf_counter()
+    def _resolve_address(self, domain, family):
         try:
-            results = socket.getaddrinfo(domain, None, family=socket.AF_INET)
-        except socket.gaierror as error:
-            print(f"DNS resolution failed: {error}")
-            return [], (time.perf_counter() - start) * 1000
+            results = socket.getaddrinfo(
+                domain,
+                None,
+                family,
+            )
+        except socket.gaierror:
+            return []
         addresses = []
         for result in results:
             address = result[4][0]
             addresses.append(address)
-        duration = (time.perf_counter() - start) * 1000
-        return addresses, duration
+        return list(set(addresses))
 
-    def resolve_ipv6(self, domain):
+    def resolve(self, domain):
         start = time.perf_counter()
-        try:
-            results = socket.getaddrinfo(domain, None, family=socket.AF_INET6)
-        except socket.gaierror as error:
-            print(f"DNS resolution failed: {error}")
-            return [], (time.perf_counter() - start) * 1000
-        addresses = []
-        for result in results:
-            address = result[4][0]
-            addresses.append(address)
+        ipv4_addresses = self._resolve_address(domain, socket.AF_INET)
+        ipv6_addresses = self._resolve_address(domain, socket.AF_INET6)
         duration = (time.perf_counter() - start) * 1000
-        return addresses, duration
+        success = bool(ipv4_addresses or ipv6_addresses)
+        error = None
+        if not success:
+            error = f"Unable to resolve domain: {domain}"
+        return DNSResult(
+            domain=domain,
+            ipv4_addresses=ipv4_addresses,
+            ipv6_addresses=ipv6_addresses,
+            duration_ms=duration,
+            success=success,
+            error=error,
+        )
