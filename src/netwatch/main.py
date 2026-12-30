@@ -1,21 +1,14 @@
-from .dns_inspector import DNSResolver
+from .tcp_tester import TCPConnectionTester
 
 
 def main():
+    tester = TCPConnectionTester(max_workers=100)
 
-    resolver = DNSResolver()
-    result = resolver.resolve("google.com")
-    print(f"Domain: {result.domain}")
-    print("\nIPv4 Addresses:")
-    for address in result.ipv4_addresses:
-        print(address)
-    print("\nIPv6 Addresses:")
-    for address in result.ipv6_addresses:
-        print(address)
-    print(f"\nLookup Duration: {result.duration_ms:.2f} ms")
-    print(f"Success: {result.success}")
-    if result.error:
-        print(f"Error: {result.error}")
+    results = tester.test_connection_common("kdu.ac.lk")
+
+    for result in results:
+        if result.status == "OPEN":
+            print(result)
 
 
 if __name__ == "__main__":
