@@ -1,14 +1,14 @@
-from .tcp_tester import TCPConnectionTester
+from .http import HTTPClient
 
 
 def main():
-    tester = TCPConnectionTester(max_workers=100)
 
-    results = tester.test_connection_common("kdu.ac.lk")
+    with HTTPClient() as client:
+        response = client.get("https://example.com")
+        certificate = client.inspect_certificate("https://example.com")
 
-    for result in results:
-        if result.status == "OPEN":
-            print(result)
+    print(response)
+    print(certificate)
 
 
 if __name__ == "__main__":
